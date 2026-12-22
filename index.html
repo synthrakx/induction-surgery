@@ -1,0 +1,861 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Induction Surgery: Causal Tracing in Toy Attention Networks</title>
+<style>
+  :root{
+    --bg:#0b0f19; --card-bg:#111827; --card-border:#26324a;
+    --text:#f1f5f9; --text-muted:#bfc9d9; /* AA on card-bg */
+    --accent-cyan:#38bdf8; --accent-green:#34d399; --accent-red:#f87171; --accent-amber:#fbbf24;
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.6;padding:24px 16px 48px;min-height:100vh}
+  .container{max-width:1160px;margin:0 auto}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--accent-cyan);color:#082f49;padding:8px 14px;z-index:2000;border-radius:0 0 8px 0;font-weight:700}
+  .skip-link:focus{left:0}
+  :focus-visible{outline:3px solid var(--accent-amber);outline-offset:2px;border-radius:6px}
+  header{margin-bottom:24px;border-bottom:1px solid var(--card-border);padding-bottom:16px}
+  .badge{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:3px 10px;border-radius:9999px;background:rgba(56,189,248,.16);color:var(--accent-cyan);margin-bottom:10px}
+  h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em;color:#fff;margin-bottom:6px}
+  .subtitle{color:var(--text-muted);font-size:15px;max-width:62ch}
+  .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:20px;margin-bottom:24px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .card-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .error-banner{color:var(--accent-red);font-size:13px;font-family:var(--font-mono)}
+  .controls-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:18px}
+  @media(min-width:768px){.controls-grid{grid-template-columns:auto 1fr}}
+  .control-group{display:flex;flex-direction:column;gap:6px}
+  .control-label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+  select{background:#1e293b;border:1px solid #3b4c66;color:#fff;padding:10px 12px;border-radius:8px;font-size:14px;font-family:var(--font-mono);min-height:44px;max-width:100%}
+  .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+  .btn-mode{background:#1e293b;border:1px solid #3b4c66;color:var(--text-muted);padding:10px 14px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px;transition:background .15s ease,color .15s ease}
+  .btn-mode:hover{background:#334155;color:#fff}
+  .btn-mode.active{background:var(--accent-cyan);color:#082f49;border-color:var(--accent-cyan);box-shadow:0 0 12px rgba(56,189,248,.4)}
+  .slider-row{display:flex;align-items:center;gap:16px;background:#0f172a;padding:12px 16px;border-radius:10px;border:1px solid #1e293b;margin-bottom:14px;transition:opacity .2s ease}
+  .slider-row.disabled{opacity:.35}
+  .slider-row input[type="range"]{flex:1;accent-color:var(--accent-cyan);cursor:pointer;height:32px}
+  @media(pointer:coarse){.slider-row input[type="range"]{height:44px}}
+  .slider-val{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--accent-cyan);min-width:52px;text-align:right}
+  .mode-hint{font-size:13.5px;color:var(--text-muted);background:#0f172a;border-left:3px solid var(--accent-amber);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:18px}
+  .ribbon-container{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:14px;margin-bottom:20px}
+  .ribbon-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .ribbon-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+  .ribbon-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--text-muted)}
+  .legend-item{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:9px;height:9px;border-radius:2px;flex:none}
+  .tokens-flex{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+  .token-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e293b;border:2px solid #3b4c66;border-radius:8px;padding:6px 8px;min-width:50px;font-family:var(--font-mono)}
+  .token-chip .tok-glyph{font-size:16px;font-weight:700;color:#fff;line-height:1.25}
+  .token-chip .tok-idx{font-size:10px;color:var(--text-muted)}
+  .token-chip .tok-role{font-size:9.5px;font-weight:700;color:var(--accent-amber);min-height:12px;text-transform:uppercase;letter-spacing:.03em}
+  .token-chip.target{border-color:var(--accent-green);background:rgba(52,211,153,.14)}
+  .token-chip.corrupted{border-style:dashed;border-color:var(--accent-red);background:rgba(248,113,113,.16)}
+  .token-chip.carrier{border-color:var(--accent-amber);background:rgba(251,191,36,.14)}
+  .token-chip.query{border-color:var(--accent-cyan);background:rgba(56,189,248,.2);box-shadow:0 0 10px rgba(56,189,248,.35)}
+  .token-chip.future{opacity:.42;border-style:dotted}
+  .metrics-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding-top:16px;border-top:1px solid #1e293b}
+  .metric-item{background:#0f172a;border-left:3px solid var(--accent-cyan);padding:10px 14px;border-radius:0 8px 8px 0}
+  .metric-item.amber{border-left-color:var(--accent-amber)}
+  .metric-name{font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+  .metric-value{font-family:var(--font-mono);font-size:17px;font-weight:700;color:#fff;margin-top:2px}
+  .metric-value.highlight-green{color:var(--accent-green)} .metric-value.highlight-cyan{color:var(--accent-cyan)} .metric-value.highlight-amber{color:var(--accent-amber)}
+  .ce-meter{height:8px;background:#1e293b;border-radius:4px;margin-top:8px;overflow:hidden}
+  .ce-meter-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-green));border-radius:4px}
+  .viz-grid{display:grid;grid-template-columns:1fr;gap:24px;margin-bottom:24px}
+  @media(min-width:880px){.viz-grid{grid-template-columns:1.05fr .95fr}}
+  .heatmap-section{display:flex;flex-direction:column;gap:18px}
+  .heatmap-card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:14px}
+  .heatmap-title{font-size:13.5px;font-weight:700;color:#fff;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .heatmap-sub{font-size:11.5px;color:var(--text-muted);margin-bottom:10px}
+  .svg-wrapper{position:relative;width:100%;aspect-ratio:1/1;max-width:400px;margin:0 auto}
+  svg.attention-matrix{width:100%;height:100%;background:#070b14;border-radius:6px;border:1px solid #1e293b;display:block}
+  svg.attention-matrix rect:focus{stroke:#fff;stroke-width:1.4;outline:none}
+  .heatmap-readout{font-family:var(--font-mono);font-size:12px;color:var(--accent-cyan);min-height:18px;margin-top:8px}
+  .gradient-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono)}
+  .gradient-bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#082f49,#0369a1,#0284c7,#38bdf8,#ffffff)}
+  .bars-container{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto;padding-right:6px}
+  .prob-row{display:grid;grid-template-columns:52px 1fr 56px;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12.5px}
+  .prob-track{background:#1e293b;height:15px;border-radius:4px;overflow:hidden}
+  .prob-fill{height:100%;background:var(--accent-cyan);border-radius:4px}
+  .prob-fill.is-target{background:var(--accent-green)} .prob-fill.is-corrupt{background:var(--accent-red)}
+  .proof-box{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:22px;font-size:14px;color:#dbe4f0;line-height:1.75}
+  .proof-box h3{font-size:16px;color:#fff;margin-bottom:12px}
+  .proof-box p{margin-bottom:12px}
+  .proof-box details{margin:14px 0;background:#111827;border:1px solid #1f2937;border-radius:8px;padding:12px 16px}
+  .proof-box summary{cursor:pointer;font-weight:700;color:var(--accent-cyan);min-height:32px}
+  .proof-box ol{margin:10px 0 4px 20px}
+  .math-block{background:#111827;border:1px solid #1f2937;border-left:3px solid var(--accent-cyan);padding:12px 16px;border-radius:6px;font-family:var(--font-mono);font-size:13px;color:var(--accent-cyan);margin:12px 0;overflow-x:auto;white-space:nowrap}
+  .inline-code{font-family:var(--font-mono);background:#1e293b;padding:2px 6px;border-radius:4px;color:#f1f5f9;font-size:12px}
+  #tooltip{position:fixed;background:#1e293b;color:#fff;border:1px solid var(--accent-cyan);border-radius:6px;padding:5px 9px;font-size:11.5px;font-family:var(--font-mono);pointer-events:none;z-index:1000;display:none;box-shadow:0 6px 16px rgba(0,0,0,.55);max-width:calc(100vw - 16px)}
+  /* --- v0.5 world-class additions --- */
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px;list-style:none}
+  .stage{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text-muted)}
+  .stage b{display:block;color:#fff;font-size:12.5px;margin-bottom:2px}
+  .stage.active{border-color:var(--accent-cyan);box-shadow:inset 0 0 0 1px var(--accent-cyan)}
+  .stage.done{border-color:var(--accent-green)}
+  .stage.done b{color:var(--accent-green)}
+  .hypo-gate{background:#0f172a;border:1px dashed var(--accent-amber);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .hypo-gate p{font-size:14px;margin-bottom:10px}
+  .hypo-gate .btn-group{gap:10px}
+  .btn-hypo{background:#1e293b;border:1px solid var(--accent-amber);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:44px}
+  .btn-hypo:hover{background:rgba(251,191,36,.15)}
+  .btn-hypo.chosen{background:var(--accent-amber);color:#451a03}
+  .btn-mode.locked{opacity:.38;cursor:not-allowed}
+  .synthesis{background:rgba(52,211,153,.1);border:1px solid var(--accent-green);border-radius:10px;padding:14px 16px;margin-top:16px;font-size:13.5px}
+  .synthesis[hidden]{display:none}
+  .ribbon-scroll{overflow-x:auto;padding-bottom:2px}
+  .ribbon-inner{position:relative;min-width:max-content;padding-top:2px}
+  .conduit-svg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+  .tokens-flex{padding-top:58px!important}
+  .token-chip{cursor:pointer}
+  .token-chip.hl{box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.35)}
+  .token-chip.dimmed{opacity:.3}
+  .chip-inspector{font-family:var(--font-mono);font-size:12px;color:var(--accent-cyan);min-height:20px;margin-top:6px}
+  .sandbox-slots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .sb-slot{background:#1e293b;border:2px solid #3b4c66;border-radius:8px;padding:6px 4px;min-width:52px;min-height:52px;font-family:var(--font-mono);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .sb-slot .g{font-size:16px;font-weight:700}.sb-slot .i{font-size:10px;color:var(--text-muted)}
+  .sb-slot.selected{border-color:var(--accent-amber);box-shadow:0 0 10px rgba(251,191,36,.4)}
+  .sb-slot.beyond{opacity:.35;border-style:dotted}
+  .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:12px 0}
+  .palette[hidden]{display:none}
+  .pal-btn{background:#1e293b;border:1px solid #3b4c66;color:#fff;border-radius:6px;min-height:40px;font-family:var(--font-mono);font-size:13px;cursor:pointer}
+  .pal-btn:hover{background:#334155;border-color:var(--accent-cyan)}
+  .sb-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+  .sb-row .control-group{gap:4px}
+  .sb-row input[type="text"],.sb-row input[type="number"]{background:#1e293b;border:1px solid #3b4c66;color:#fff;padding:9px 10px;border-radius:8px;font-size:13.5px;font-family:var(--font-mono);min-height:44px}
+  .btn-main{background:var(--accent-cyan);border:1px solid var(--accent-cyan);color:#082f49;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;min-height:44px}
+  .btn-main:hover{background:#7dd3fc}
+  .btn-ghost{background:#1e293b;border:1px solid #3b4c66;color:var(--text);padding:10px 16px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px;width:auto}
+  .sb-warn{color:var(--accent-amber);font-size:13px;min-height:18px}
+  /* --- final: Canvas heatmaps, cached conduits, mobile badges --- */
+  .cv-wrapper{position:relative;width:100%;aspect-ratio:1/1;max-width:400px;margin:0 auto}
+  canvas.heatmap-canvas{width:100%;height:100%;display:block;background:#070b14;border-radius:6px;border:1px solid #1e293b;cursor:crosshair;touch-action:manipulation}
+  canvas.heatmap-canvas:focus-visible{outline:3px solid var(--accent-amber);outline-offset:2px}
+  .conduit-badges{display:none;font-family:var(--font-mono);font-size:12px;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .conduit-badges .b1{color:var(--accent-amber);border:1px solid var(--accent-amber);border-radius:9999px;padding:2px 10px}
+  .conduit-badges .b2{color:var(--accent-cyan);border:1px dashed var(--accent-cyan);border-radius:9999px;padding:2px 10px}
+  @media(max-width:767px){
+    .conduit-svg{display:none}
+    .conduit-badges{display:flex}
+    .tokens-flex{padding-top:10px!important}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to interactive deck</a>
+<div id="tooltip" role="status"></div>
+<div class="container">
+  <header>
+    <span class="badge">Mechanistic Interpretability Explorable</span>
+    <h1>Induction Surgery: Causal Tracing in Toy Attention Networks</h1>
+    <p class="subtitle">Patch activations inside a live 2-layer Pre-LN transformer and measure, causally, which part of the attention head actually carries the copied token.</p>
+  </header>
+  <div class="card" id="deck">
+    <div class="card-title">
+      <span>Interactive Surgery Deck</span>
+      <span id="errorBanner" class="error-banner" role="alert"></span>
+    </div>
+    <ol class="stages" aria-label="Guided experiment stages">
+      <li class="stage active" id="stage1"><b>1 · Phenomenon</b>Clean copies [B]; corrupt flips it. Toggle the baselines.</li>
+      <li class="stage" id="stage2"><b>2 · Hypothesis gate</b>Commit: routing or cargo?</li>
+      <li class="stage" id="stage3"><b>3 · Causal scalpel</b>Patch pattern vs values. Measure CE.</li>
+      <li class="stage" id="stage4"><b>4 · Synthesis</b>Your verdict vs the measured circuit.</li>
+    </ol>
+    <div class="hypo-gate" id="hypoGate">
+      <p><strong>Stage 2 — make a prediction.</strong> When the model is corrupted, it stops copying [B]. Is that because of <em>where it looks</em> (attention routing, QK→A) or <em>what it carries</em> (value payload, V→OV)? Click one — patch modes unlock after you commit.</p>
+      <div class="btn-group" role="group" aria-label="Hypothesis: routing or cargo">
+        <button type="button" class="btn-hypo" id="hypoRouting" aria-pressed="false">🅰️ Hypothesis A — ROUTING: “where it looks” (QK pattern patch will recover)</button>
+        <button type="button" class="btn-hypo" id="hypoCargo" aria-pressed="false">🅱️ Hypothesis B — CARGO: “what it carries” (OV values patch will recover)</button>
+      </div>
+    </div>
+    <div class="controls-grid">
+      <div class="control-group">
+        <label class="control-label" for="promptSelect">Evaluation sequence</label>
+        <select id="promptSelect" disabled></select>
+      </div>
+      <div class="control-group">
+        <span class="control-label" id="modeLabel">Intervention mode</span>
+        <div class="btn-group" role="group" aria-labelledby="modeLabel">
+          <button type="button" class="btn-mode active" data-mode="clean" aria-pressed="true">Clean baseline</button>
+          <button type="button" class="btn-mode" data-mode="corrupt" aria-pressed="false">Corrupt baseline</button>
+          <button type="button" class="btn-mode locked" data-mode="pattern" aria-pressed="false" disabled title="Commit to a hypothesis in Stage 2 to unlock">Pattern patch &alpha; (A¹)</button>
+          <button type="button" class="btn-mode locked" data-mode="values" aria-pressed="false" disabled title="Commit to a hypothesis in Stage 2 to unlock">Values patch &alpha; (V¹)</button>
+          <button type="button" class="btn-mode locked" data-mode="headOutput" aria-pressed="false" disabled title="Commit to a hypothesis in Stage 2 to unlock">Head patch &alpha; (OV¹)</button>
+          <button type="button" class="btn-mode locked" data-mode="l0head" aria-pressed="false" disabled title="Commit to a hypothesis in Stage 2 to unlock">L0 head patch &alpha; (OV⁰)</button>
+        </div>
+      </div>
+    </div>
+    <div id="sliderRow" class="slider-row disabled">
+      <label class="control-label" for="alphaSlider" style="min-width:170px">Intervention strength (&alpha;)</label>
+      <input type="range" id="alphaSlider" min="0.00" max="1.00" step="0.01" value="1.00" disabled aria-describedby="modeHint">
+      <span id="alphaVal" class="slider-val">1.00</span>
+    </div>
+    <p id="modeHint" class="mode-hint">Clean run: the model copies [B] after seeing [A] … [B] … [A]. Scrub &alpha; in a patch mode to splice clean activations into the corrupted run.</p>
+      <div class="ribbon-container" id="ribbonContainer">
+        <div class="ribbon-header">
+          <span class="ribbon-title">Sequence tokens · hover / tap / tab a chip to cross-link</span>
+        <div class="ribbon-legend" aria-hidden="true">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent-cyan)"></span>Query [A]</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent-amber)"></span>Attended carrier (clean argmax)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent-green)"></span>Clean target [B]</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent-red)"></span>Corrupted [C]</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#475569"></span>After query (ignored)</span>
+        </div>
+      </div>
+        <div class="ribbon-scroll" id="ribbonScroll">
+          <div class="ribbon-inner" id="ribbonInner">
+            <svg id="conduitSvg" class="conduit-svg" width="10" height="60" aria-hidden="true">
+              <defs>
+                <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"></path></marker>
+                <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"></path></marker>
+              </defs>
+              <path id="arcL1" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrAmber)"></path>
+              <path id="arcL0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrCyan)"></path>
+              <text id="arcL1Label" fill="#fbbf24" font-size="11" font-family="var(--font-mono)" text-anchor="middle"></text>
+              <text id="arcL0Label" fill="#38bdf8" font-size="11" font-family="var(--font-mono)" text-anchor="middle"></text>
+            </svg>
+            <div id="tokensFlex" class="tokens-flex"></div>
+          </div>
+        </div>
+        <div id="chipInspector" class="chip-inspector" aria-live="polite">Inspector: hover a token chip…</div>
+        <div id="conduitBadges" class="conduit-badges" aria-live="polite"><span class="b1" id="cbL1">Q → carrier</span><span class="b2" id="cbL0">L0 source</span></div>
+      </div>
+    <div class="metrics-bar">
+      <div class="metric-item"><div class="metric-name">Target token</div><div id="targetMetric" class="metric-value highlight-green">—</div></div>
+      <div class="metric-item"><div class="metric-name">Top prediction</div><div id="predMetric" class="metric-value highlight-cyan">—</div></div>
+      <div class="metric-item"><div class="metric-name">Carrier attended by L1</div><div id="carrierMetric" class="metric-value highlight-amber">—</div></div>
+      <div class="metric-item"><div class="metric-name">Logit difference (LD)</div><div id="ldMetric" class="metric-value">—</div></div>
+      <div class="metric-item amber"><div class="metric-name">Causal recovery (CE)</div><div id="ceMetric" class="metric-value highlight-amber">—</div><div class="ce-meter"><div id="ceMeter" class="ce-meter-fill"></div></div></div>
+    </div>
+    <div id="synthesis" class="synthesis" hidden></div>
+  </div>
+  <div class="viz-grid">
+    <div class="card">
+      <div class="card-title"><span>Attention patterns (causal)</span></div>
+      <div class="heatmap-section">
+        <div class="heatmap-card">
+          <div class="heatmap-title"><span>Layer 0 — context formation</span><span style="color:var(--text-muted);font-size:11px">Head 0.0</span></div>
+          <p class="heatmap-sub">Rows = query position, columns = key position. Amber row = query. Hover, tap, or tab to a cell to read its weight.</p>
+          <div class="cv-wrapper" id="wrapL0"><canvas id="cvL0" class="heatmap-canvas" tabindex="0" role="img" aria-label="Layer 0 attention heatmap. Focus and use arrow keys to inspect cells."></canvas></div>
+          <div class="gradient-legend"><span>0%</span><div class="gradient-bar"></div><span>100%</span></div>
+          <div id="readoutL0" class="heatmap-readout" aria-live="polite">Layer 0: move over a cell…</div>
+        </div>
+        <div class="heatmap-card">
+          <div class="heatmap-title"><span>Layer 1 — induction copy</span><span style="color:var(--text-muted);font-size:11px">Head 1.0</span></div>
+          <p class="heatmap-sub">In the clean run the query row concentrates on one carrier cell. That carrier is detected live as the row argmax — not assumed from the prompt template.</p>
+          <div class="cv-wrapper" id="wrapL1"><canvas id="cvL1" class="heatmap-canvas" tabindex="0" role="img" aria-label="Layer 1 attention heatmap. Focus and use arrow keys to inspect cells."></canvas></div>
+          <div class="gradient-legend"><span>0%</span><div class="gradient-bar"></div><span>100%</span></div>
+          <div id="readoutL1" class="heatmap-readout" aria-live="polite">Layer 1: move over a cell…</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Next-token probabilities (top 12)</span></div>
+      <div id="probBarsContainer" class="bars-container"></div>
+    </div>
+  </div>
+  <div class="card" id="sandboxCard">
+    <div class="card-title"><span>Live Sandbox — build your own sequence</span><span style="color:var(--text-muted);font-size:12px">token IDs 0–49 · runs in-browser, instantly</span></div>
+    <p style="color:var(--text-muted);font-size:13.5px;max-width:75ch">Click a slot, then pick a token from the palette (or type IDs below). The query is always the <strong>last</strong> slot. “Load into deck” runs clean/corrupt inference and wires your sequence into every visualiser and patch mode above. Try breaking the pattern: remove the first [A][B] pair, repeat [A] three times, or corrupt a distractor instead of [B].</p>
+    <div id="sbSlots" class="sandbox-slots" role="group" aria-label="Sandbox sequence slots"></div>
+    <div id="sbPalette" class="palette" hidden aria-label="Token palette"></div>
+    <div class="sb-row">
+      <div class="control-group"><label class="control-label" for="sbLen">Length N (4–16)</label><input type="number" id="sbLen" min="4" max="16" value="12" style="width:84px"></div>
+      <div class="control-group"><label class="control-label" for="sbCorruptPos">Corrupt position</label><input type="number" id="sbCorruptPos" min="0" max="15" value="4" style="width:110px"></div>
+      <div class="control-group"><label class="control-label" for="sbCorruptTok">Corrupt token id</label><input type="number" id="sbCorruptTok" min="0" max="49" value="2" style="width:120px"></div>
+      <button type="button" class="btn-ghost" id="sbRandom">🎲 Random induction prompt</button>
+      <button type="button" class="btn-main" id="sbLoad">Load into deck →</button>
+    </div>
+    <div class="sb-row">
+      <div class="control-group" style="flex:1;min-width:240px"><label class="control-label" for="sbIds">Or type token IDs (space/comma separated)</label><input type="text" id="sbIds" placeholder="e.g. 12 31 4 9 22 7 31" autocomplete="off"></div>
+      <button type="button" class="btn-ghost" id="sbApplyIds">Apply IDs</button>
+    </div>
+    <p id="sbWarn" class="sb-warn" role="alert"></p>
+  </div>
+  <div class="proof-box">
+    <h3>Mechanistic circuit &amp; mathematical proof</h3>
+    <p>This explorable runs a <strong>2-layer, 1-head, attention-only Pre-LN transformer</strong> (<span class="inline-code">d<sub>model</sub>=64, d<sub>head</sub>=64, |V|=50, T≤16</span>) entirely in your browser. It learns in-context copying on sequences of the form <span class="inline-code">[A][B] … [A] → [B]</span>: after a repeated [A], predict the token that followed the first [A].</p>
+    <details>
+      <summary>Guided experiment (2 minutes)</summary>
+      <ol>
+        <li><strong>Predict:</strong> in Clean baseline, find the amber carrier cell in the Layer-1 query row. Which token sits under it?</li>
+        <li><strong>Break it:</strong> switch to Corrupt baseline. One token was changed; watch the prediction flip to the corrupted token.</li>
+        <li><strong>Patch the route only:</strong> Pattern patch at &alpha;=1. The attention row becomes the clean row — yet recovery stays ≈0%. Routing was never the bottleneck.</li>
+        <li><strong>Patch the cargo:</strong> Values patch at the carrier, or Head patch, and scrub &alpha; from 0→1. Recovery climbs to &gt;90%.</li>
+      </ol>
+    </details>
+    <p><strong>1. Cross-layer composition L₀→L₁ (measured, dashed cyan conduit):</strong> Layer 1's key at each position is built from the residual stream <em>after</em> Layer 0, so what L₁ can match depends on what L₀ wrote. With one head per layer this composition is prompt-dependent, not a clean cartoon previous-token head: on the 10 demos, at the L₁ carrier position L₀'s top key is the immediate predecessor only when the carrier is one past the corrupted token (attn 0.80–0.84, 3 demos); when the carrier sits <em>on</em> the corrupted token L₀ attends mostly to itself (0.67–0.68); when it sits three past, L₀'s top key is the corrupted position itself (0.50–0.64). The dashed conduit draws L₀'s actual argmax source for the current prompt — follow it instead of assuming.</p>
+    <p><strong>2. Layer 1 induction head:</strong> at the query position, Q·K matching concentrates attention on a single <em>carrier</em> position (≥85% on all shipped demos; detected live as the clean attention argmax). The head then transports that position's value vector through V and W<sub>O</sub> (the OV circuit) into the residual stream.</p>
+    <p><strong>3. Causal effect:</strong> corrupt the clean target token ([B]→[C]) at its first occurrence, then splice clean components into the corrupted run. “Pattern” patches the post-softmax attention row A at the query (an A-matrix intervention — it does not patch Q or K vectors themselves); “Values” patches V at the carrier position only; “Head” patches z=A·V at the query, pre-W<sub>O</sub>.</p>
+    <div class="math-block">CE = (LD_work − LD_corrupt) / (LD_clean − LD_corrupt),&nbsp; LD = logit(clean target) − logit(corrupt target)</div>
+    <p><strong>Finding on the 10 shipped demos</strong> (curated by the trainer's strict per-prompt gates — see <span class="inline-code">manifest.json</span> for population metrics on 1,024 held-out sequences): Layer-1 pattern patch |CE| ≤ 0.36%; Layer-1 values-at-carrier CE 91.3%–98.9%; Layer-1 head CE 93.2%–98.2%. The scalpel also cuts Layer 0: L₀ pattern patch ≈ 0% (|CE| ≤ 3.5%), while patching L₀'s head output z₀ at the carrier recovers 77.2%–98.1%, and patching V⁰ <em>at the corrupted position itself</em> recovers 88.6%–103.8% — but patching V⁰ anywhere causally upstream of the corruption recovers exactly 0%, because those activations never saw the flipped token. Routing (QK→A) survives the corruption at both layers; the value/OV cargo is destroyed — and restoring the cargo is what restores the copy.</p>
+  </div>
+</div>
+<script src="transformer_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var VOCAB = ['[PAD]', '[BOS]'];
+  for (var c = 65; c <= 90; c++) VOCAB.push(String.fromCharCode(c));
+  for (var c2 = 97; c2 <= 118; c2++) VOCAB.push(String.fromCharCode(c2));
+  function tokenToGlyph(id) { return (id >= 0 && id < VOCAB.length) ? VOCAB[id] : '#' + id; }
+  var engine = null, cleanState = null, corruptState = null, workState = null;
+  var prompts = [], currentPromptIdx = 0, currentMode = 'clean', currentAlpha = 1.0;
+  var cachedLdClean = 0, cachedLdCorrupt = 0, cleanCarrierPos = 0, carrierAttn = 0;
+  var l0SourcePos = 0, l0SourceAttn = 0;
+  var rafScheduled = false;
+  var currentAtt0 = null, currentAtt1 = null, currentQpos = 0;
+  var highlightPos = -1, hypoChoice = null, triedCE = {};
+  var sandboxActive = false, customPrompt = null;
+  var sbTokens = [1, 32, 10, 28, 47, 20, 43, 33, 36, 42, 30, 28, 0, 0, 0, 0], sbSelected = -1;
+  var MODE_HINTS = {
+    clean: 'Clean run: the model copies [B] after seeing [A] … [B] … [A]. Scrub α in a patch mode to splice clean activations into the corrupted run.',
+    corrupt: 'Corrupt run: the first [B] was replaced by [C]. The model now predicts [C] — the carrier position still holds the wrong cargo.',
+    pattern: 'Pattern patch: replace the Layer-1 attention row with the clean row, blended by α. Watch CE stay near 0% — the route was already correct.',
+    values: 'Values patch: replace V at the amber carrier position only, blended by α. Recovery climbs — the cargo, not the route, was corrupted.',
+    headOutput: 'Head patch: replace z = A·V at the query with the clean z, blended by α (the full QK→OV output of the induction head).',
+    l0head: 'L0 head patch: replace Layer-0 z⁰ at the carrier with the clean z⁰, blended by α — causally test what L₀ wrote into the carrier residual before L₁ reads it.'
+  };
+  function activePrompt() { return sandboxActive ? customPrompt : prompts[currentPromptIdx]; }
+  function $(id) { return document.getElementById(id); }
+  var elPromptSelect = $('promptSelect'), elTokensFlex = $('tokensFlex'), elSliderRow = $('sliderRow'),
+      elAlphaSlider = $('alphaSlider'), elAlphaVal = $('alphaVal'), elTargetMetric = $('targetMetric'),
+      elPredMetric = $('predMetric'), elCarrierMetric = $('carrierMetric'), elLdMetric = $('ldMetric'),
+      elCeMetric = $('ceMetric'), elCeMeter = $('ceMeter'), cvL0 = $('cvL0'), cvL1 = $('cvL1'),
+      elProbBars = $('probBarsContainer'), elErrorBanner = $('errorBanner'), elTooltip = $('tooltip'),
+      elModeHint = $('modeHint'), elReadoutL0 = $('readoutL0'), elReadoutL1 = $('readoutL1'),
+      elChipInspector = $('chipInspector'), elSynthesis = $('synthesis'),
+      elArcL1 = $('arcL1'), elArcL0 = $('arcL0'), elArcL1Label = $('arcL1Label'), elArcL0Label = $('arcL0Label'),
+      elConduitSvg = $('conduitSvg'), elRibbonInner = $('ribbonInner');
+  var tokenChipElements = [], probRowElements = [];
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  /* Canvas heatmaps are sized by ResizeObserver (see setupCanvasHeatmaps);
+     no per-cell DOM exists — hit-testing is arithmetic on pointer position. */
+  function initPreallocatedUI() {
+    elTokensFlex.innerHTML = '';
+    for (var t = 0; t < 16; t++) {
+      var chip = document.createElement('div'); chip.className = 'token-chip';
+      var g = document.createElement('span'); g.className = 'tok-glyph';
+      var ix = document.createElement('span'); ix.className = 'tok-idx'; ix.textContent = 't=' + t;
+      var r = document.createElement('span'); r.className = 'tok-role';
+      chip.appendChild(g); chip.appendChild(ix); chip.appendChild(r);
+      chip.tabIndex = 0;
+      (function (pos) {
+        chip.addEventListener('mouseenter', function () { setHighlight(pos); });
+        chip.addEventListener('mouseleave', function () { setHighlight(-1); });
+        chip.addEventListener('focus', function () { setHighlight(pos); });
+        chip.addEventListener('blur', function () { setHighlight(-1); });
+        chip.addEventListener('click', function () { setHighlight(pos); });
+      })(t);
+      elTokensFlex.appendChild(chip);
+      tokenChipElements.push({ chip: chip, gSpan: g, rSpan: r });
+    }
+    elProbBars.innerHTML = '';
+    for (var k = 0; k < 12; k++) {
+      var row = document.createElement('div'); row.className = 'prob-row';
+      var label = document.createElement('span');
+      var track = document.createElement('div'); track.className = 'prob-track';
+      var fill = document.createElement('div'); fill.className = 'prob-fill';
+      track.appendChild(fill);
+      var val = document.createElement('span'); val.style.textAlign = 'right';
+      row.appendChild(label); row.appendChild(track); row.appendChild(val);
+      elProbBars.appendChild(row);
+      probRowElements.push({ label: label, fill: fill, val: val });
+    }
+  }
+  function heatColor(v) {
+    if (v > 0.8) return '#ffffff'; if (v > 0.5) return '#38bdf8'; if (v > 0.2) return '#0284c7';
+    if (v > 0.05) return '#0369a1'; if (v > 0.01) return '#0c4a6e'; return '#082f49';
+  }
+  var cvFocus = { L0: { r: 0, c: 0 }, L1: { r: 0, c: 0 } };
+  var cvCssSize = { L0: 320, L1: 320 };
+  function drawHeatmap(cv, att, qpos, key) {
+    if (!cv || !att) return;
+    var ctx = cv.__ctx || (cv.__ctx = cv.getContext('2d'));
+    if (!ctx) return; // no-canvas environment (e.g. headless DOM): degrade silently
+    var size = cvCssSize[key] || 320;
+    var dpr = window.devicePixelRatio || 1;
+    var px = Math.max(16, Math.round(size * dpr));
+    if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, size, size);
+    var cell = size / 16, gap = Math.max(1, cell * 0.08);
+    var foc = cvFocus[key], focused = (document.activeElement === cv);
+    for (var i = 0; i < 16; i++) for (var j = 0; j < 16; j++) {
+      var x = j * cell + gap / 2, y = i * cell + gap / 2, w = cell - gap;
+      if (i > qpos || j > i) {
+        ctx.globalAlpha = 1; ctx.fillStyle = '#0d1526';
+      } else {
+        ctx.globalAlpha = (highlightPos >= 0 && i !== highlightPos && j !== highlightPos) ? 0.15 : 1;
+        ctx.fillStyle = heatColor(att[i * 16 + j]);
+      }
+      ctx.fillRect(x, y, w, w);
+      ctx.globalAlpha = 1;
+      if (i <= qpos && j <= i) {
+        var stroke = null, lw = 1;
+        if (highlightPos >= 0 && i === highlightPos) { stroke = '#ffffff'; lw = 1.6; }
+        else if (highlightPos >= 0 && j === highlightPos) { stroke = '#f87171'; lw = 1.3; }
+        else if (i === qpos) { stroke = '#fbbf24'; lw = 1.1; }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x, y, w, w); }
+        if (focused && foc.r === i && foc.c === j) {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+          ctx.strokeRect(x + 1, y + 1, Math.max(2, w - 2), Math.max(2, w - 2));
+        }
+      }
+    }
+  }
+  function showReadout(layerName, readoutEl, row, col, val) {
+    var txt = layerName + '  Q' + row + ' → K' + col + ' : ' + (val * 100).toFixed(1) + '%';
+    readoutEl.textContent = txt;
+    return txt;
+  }
+  function clampTooltip(x, y) {
+    elTooltip.style.display = 'block';
+    var w = elTooltip.offsetWidth, h = elTooltip.offsetHeight;
+    var cx = Math.min(Math.max(8, x), Math.max(8, window.innerWidth - w - 8));
+    var cy = y + h > window.innerHeight - 8 ? Math.max(8, y - h - 12) : y;
+    elTooltip.style.left = cx + 'px'; elTooltip.style.top = cy + 'px';
+  }
+  function bindCanvasHeatmap(cv, key, layerName, readoutEl, getAtt) {
+    function showCell(row, col, clientX, clientY) {
+      var att = getAtt();
+      if (!att || row > currentQpos || col > row) return;
+      cvFocus[key] = { r: row, c: col };
+      var txt = showReadout(layerName, readoutEl, row, col, att[row * 16 + col]);
+      elTooltip.textContent = txt;
+      if (clientX !== undefined) clampTooltip(clientX + 14, clientY + 16);
+      drawHeatmap(cv, att, currentQpos, key);
+    }
+    cv.addEventListener('pointermove', function (e) {
+      var r = cv.getBoundingClientRect(), size = r.width || cvCssSize[key];
+      if (!size) return;
+      var col = Math.floor((e.clientX - r.left) / (size / 16));
+      var row = Math.floor((e.clientY - r.top) / (size / 16));
+      if (row >= 0 && row < 16 && col >= 0 && col < 16) showCell(row, col, e.clientX, e.clientY);
+    });
+    cv.addEventListener('pointerleave', function () { elTooltip.style.display = 'none'; });
+    cv.addEventListener('focus', function () { var a = getAtt(); if (a) drawHeatmap(cv, a, currentQpos, key); });
+    cv.addEventListener('blur', function () { var a = getAtt(); if (a) drawHeatmap(cv, a, currentQpos, key); });
+    cv.addEventListener('keydown', function (e) {
+      var f = cvFocus[key], nr = f.r, nc = f.c;
+      if (e.key === 'ArrowUp') nr--;
+      else if (e.key === 'ArrowDown') nr++;
+      else if (e.key === 'ArrowLeft') nc--;
+      else if (e.key === 'ArrowRight') nc++;
+      else return;
+      e.preventDefault();
+      nr = Math.min(currentQpos, Math.max(0, nr));
+      nc = Math.min(nr, Math.max(0, nc));
+      var r2 = cv.getBoundingClientRect(), size2 = r2.width || cvCssSize[key], cell = size2 / 16;
+      showCell(nr, nc, r2.left + (nc + 0.5) * cell, r2.top + (nr + 0.5) * cell);
+    });
+  }
+  function setupCanvasHeatmaps() {
+    bindCanvasHeatmap(cvL0, 'L0', 'Layer 0', elReadoutL0, function () { return currentAtt0; });
+    bindCanvasHeatmap(cvL1, 'L1', 'Layer 1', elReadoutL1, function () { return currentAtt1; });
+    if (typeof ResizeObserver !== 'undefined') {
+      var ro = new ResizeObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.target.id === 'wrapL0' && en.contentRect.width > 0) cvCssSize.L0 = en.contentRect.width;
+          if (en.target.id === 'wrapL1' && en.contentRect.width > 0) cvCssSize.L1 = en.contentRect.width;
+        });
+        conduitCentersDirty = true;
+        if (currentAtt0) drawHeatmap(cvL0, currentAtt0, currentQpos, 'L0');
+        if (currentAtt1) drawHeatmap(cvL1, currentAtt1, currentQpos, 'L1');
+        drawConduits();
+      });
+      ro.observe($('wrapL0')); ro.observe($('wrapL1')); ro.observe(elRibbonInner);
+    }
+  }
+  function argmaxOf(arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] > arr[b]) b = i; return b; }
+  function rowTop(att, row, upto) {
+    var bj = 0, bv = -1;
+    for (var j = 0; j <= upto; j++) { var a = att[row * 16 + j]; if (a > bv) { bv = a; bj = j; } }
+    return { j: bj, v: bv };
+  }
+  function setHighlight(pos) {
+    highlightPos = (pos >= 0 && pos <= currentQpos) ? pos : -1;
+    for (var t = 0; t < tokenChipElements.length; t++) {
+      var c = tokenChipElements[t].chip;
+      c.classList.toggle('hl', t === highlightPos);
+      c.classList.toggle('dimmed', highlightPos >= 0 && t !== highlightPos && t <= currentQpos);
+    }
+    if (currentAtt0 && currentAtt1) {
+      drawHeatmap(cvL0, currentAtt0, currentQpos, 'L0');
+      drawHeatmap(cvL1, currentAtt1, currentQpos, 'L1');
+    }
+    if (highlightPos < 0) { elChipInspector.textContent = 'Inspector: hover a token chip…'; return; }
+    var p = activePrompt(); if (!p || !currentAtt1 || !currentAtt0) return;
+    var roles = [];
+    if (highlightPos === currentQpos) roles.push('QUERY');
+    if (highlightPos === cleanCarrierPos) roles.push('CARRIER (L1 argmax from query)');
+    if (highlightPos === l0SourcePos) roles.push('L0 SOURCE for carrier');
+    var t1 = rowTop(currentAtt1, highlightPos, highlightPos);
+    var t0 = rowTop(currentAtt0, highlightPos, highlightPos);
+    elChipInspector.textContent = 't=' + highlightPos + ' [' + tokenToGlyph(p.tokens[highlightPos]) + '] ' +
+      (roles.length ? roles.join(' + ') + ' · ' : '') +
+      'L1 row top → K' + t1.j + ' (' + (t1.v * 100).toFixed(1) + '%) · L0 row top → K' + t0.j + ' (' + (t0.v * 100).toFixed(1) + '%)';
+  }
+  // Chip-center cache: layout is read only when the signature below changes
+  // (mode/prompt/carrier) or the ResizeObserver reports a size change — never
+  // during α scrubs or hovers, so scrub frames do zero layout reads.
+  var centersCache = [], centersSig = '', conduitCentersDirty = true;
+  function computeChipCenters() {
+    centersCache = [];
+    for (var i = 0; i < 16; i++) {
+      var chip = tokenChipElements[i] && tokenChipElements[i].chip;
+      centersCache.push(chip && chip.offsetWidth > 0 ? chip.offsetLeft + chip.offsetWidth / 2 : i * 56 + 28);
+    }
+    conduitCentersDirty = false;
+  }
+  function chipCenterX(idx) {
+    return centersCache[idx] !== undefined ? centersCache[idx] : idx * 56 + 28;
+  }
+  function arcPath(x1, x2, lift) {
+    var mx = (x1 + x2) / 2, y = 54;
+    if (Math.abs(x2 - x1) < 8) return 'M ' + x1 + ' ' + y + ' Q ' + (x1 + 26) + ' ' + (y - lift) + ' ' + x2 + ' ' + y;
+    return 'M ' + x1 + ' ' + y + ' Q ' + mx + ' ' + (y - lift) + ' ' + x2 + ' ' + y;
+  }
+  function drawConduits() {
+    if (!elRibbonInner || !activePrompt()) return;
+    var sig = currentMode + '|' + (sandboxActive ? 'sb' : 'p' + currentPromptIdx) + '|' + currentQpos + '|' + cleanCarrierPos + '|' + l0SourcePos;
+    if (conduitCentersDirty || sig !== centersSig) { computeChipCenters(); centersSig = sig; }
+    $('cbL1').textContent = 'Q → carrier t=' + cleanCarrierPos + ' (' + (carrierAttn * 100).toFixed(1) + '%)';
+    $('cbL0').textContent = 'L0 source t=' + l0SourcePos + ' → carrier';
+    var w = elRibbonInner.scrollWidth || 0;
+    elConduitSvg.setAttribute('width', String(Math.max(w, 10)));
+    var xq = chipCenterX(currentQpos), xc = chipCenterX(cleanCarrierPos), xs = chipCenterX(l0SourcePos);
+    elArcL1.setAttribute('d', arcPath(xq, xc, 46));
+    elArcL0.setAttribute('d', arcPath(xc, xs, 26));
+    elArcL1Label.setAttribute('x', String((xq + xc) / 2)); elArcL1Label.setAttribute('y', '12');
+    elArcL1Label.textContent = 'L1 attends carrier';
+    elArcL0Label.setAttribute('x', String((xc + xs) / 2)); elArcL0Label.setAttribute('y', '34');
+    elArcL0Label.textContent = 'L0 source → carrier';
+  }
+  function maybeSynthesis() {
+    if (!('pattern' in triedCE) || !('values' in triedCE)) { elSynthesis.hidden = true; return; }
+    var pat = triedCE.pattern, val = triedCE.values;
+    var verdict;
+    if (hypoChoice === 'routing') verdict = 'Routing was your prediction — but the pattern patch recovered only ' + (pat * 100).toFixed(1) + '%. The model was already looking at the right place; looking elsewhere was never the problem.';
+    else if (hypoChoice === 'cargo') verdict = 'Cargo was your prediction — correct. Pattern patch: ' + (pat * 100).toFixed(1) + '% recovery. Values patch: ' + (val * 100).toFixed(1) + '%. The payload, not the route, carried the answer.';
+    else verdict = 'Pattern patch: ' + (pat * 100).toFixed(1) + '%. Values patch: ' + (val * 100).toFixed(1) + '%.';
+    elSynthesis.textContent = 'Stage 4 · Synthesis — ' + verdict +
+      ' In circuit terms: the QK circuit (which builds A) is corruption-invariant here; the OV circuit (V, then W_O) is where [B]→[C] destroys the copied information. Try the L0 head patch next: it tests the previous layer\u2019s cargo delivery into the carrier residual.';
+    elSynthesis.hidden = false;
+    $('stage3').classList.add('done'); $('stage3').classList.remove('active');
+    $('stage4').classList.add('done');
+  }
+  function updateCachedBaselines() {
+    if (!engine || !activePrompt()) return;
+    var p = activePrompt(), qpos = p.qpos;
+    engine.forwardPassWithHook(p.tokens, qpos, null, null, cleanState);
+    engine.forwardPassWithHook(p.corrupt_tokens, qpos, null, null, corruptState);
+    cachedLdClean = cleanState.logits[p.clean_target] - cleanState.logits[p.corrupt_target];
+    cachedLdCorrupt = corruptState.logits[p.clean_target] - corruptState.logits[p.corrupt_target];
+    var c1 = rowTop(cleanState.att1, qpos, qpos);
+    cleanCarrierPos = c1.j; carrierAttn = c1.v;
+    var c0 = rowTop(cleanState.att0, cleanCarrierPos, cleanCarrierPos);
+    l0SourcePos = c0.j; l0SourceAttn = c0.v;
+  }
+  function scheduleInference() {
+    if (rafScheduled) return;
+    rafScheduled = true;
+    requestAnimationFrame(function () { rafScheduled = false; runInference(); });
+  }
+  var sortBuffer = [];
+  for (var s0 = 0; s0 < 50; s0++) sortBuffer.push({ id: s0, prob: 0 });
+  function byProbDesc(a, b) { return b.prob - a.prob; }
+  function renderProbabilities(state, cleanTarget, corruptTarget) {
+    for (var i = 0; i < 50; i++) { sortBuffer[i].id = i; sortBuffer[i].prob = state.probs[i]; }
+    sortBuffer.sort(byProbDesc);
+    for (var r = 0; r < 12; r++) {
+      var item = sortBuffer[r], row = probRowElements[r];
+      row.label.textContent = tokenToGlyph(item.id);
+      row.label.style.color = item.id === cleanTarget ? 'var(--accent-green)' : (item.id === corruptTarget ? 'var(--accent-red)' : 'var(--text)');
+      row.fill.style.width = (item.prob * 100).toFixed(1) + '%';
+      row.fill.className = 'prob-fill' + (item.id === cleanTarget ? ' is-target' : (item.id === corruptTarget ? ' is-corrupt' : ''));
+      row.val.textContent = (item.prob * 100).toFixed(1) + '%';
+    }
+  }
+  function runInference() {
+    if (!engine || !activePrompt()) return;
+    var p = activePrompt(), qpos = p.qpos;
+    currentQpos = qpos;
+    var activeTokens = p.tokens, activeState = cleanState;
+    if (currentMode === 'corrupt') { activeTokens = p.corrupt_tokens; activeState = corruptState; }
+    else if (currentMode === 'pattern') {
+      activeTokens = p.corrupt_tokens;
+      engine.forwardPassWithHook(p.corrupt_tokens, qpos,
+        { kind: 'pattern', layer: 1, pos: qpos, alpha: currentAlpha }, cleanState, workState);
+      activeState = workState;
+    } else if (currentMode === 'values') {
+      activeTokens = p.corrupt_tokens;
+      engine.forwardPassWithHook(p.corrupt_tokens, qpos,
+        { kind: 'values', layer: 1, positions: [cleanCarrierPos], alpha: currentAlpha }, cleanState, workState);
+      activeState = workState;
+    } else if (currentMode === 'headOutput') {
+      activeTokens = p.corrupt_tokens;
+      engine.forwardPassWithHook(p.corrupt_tokens, qpos,
+        { kind: 'head', layer: 1, head: 0, alpha: currentAlpha }, cleanState, workState);
+      activeState = workState;
+    } else if (currentMode === 'l0head') {
+      activeTokens = p.corrupt_tokens;
+      engine.forwardPassWithHook(p.corrupt_tokens, qpos,
+        { kind: 'head', layer: 0, head: 0, pos: cleanCarrierPos, alpha: currentAlpha }, cleanState, workState);
+      activeState = workState;
+    }
+    currentAtt0 = activeState.att0; currentAtt1 = activeState.att1;
+    var topPredIdx = 0;
+    for (var i = 1; i < 50; i++) if (activeState.logits[i] > activeState.logits[topPredIdx]) topPredIdx = i;
+    var ldWork = activeState.logits[p.clean_target] - activeState.logits[p.corrupt_target];
+    var denom = cachedLdClean - cachedLdCorrupt;
+    var ce = Math.abs(denom) < 1e-9 ? NaN : (ldWork - cachedLdCorrupt) / denom;
+    if (currentMode === 'clean') ce = 1.0;
+    if (currentMode === 'corrupt') ce = 0.0;
+    if (isFinite(ce) && currentAlpha >= 0.99 &&
+        (currentMode === 'pattern' || currentMode === 'values' || currentMode === 'headOutput' || currentMode === 'l0head')) {
+      triedCE[currentMode] = ce; maybeSynthesis();
+    }
+    elTargetMetric.textContent = '[' + p.clean_target + '] ' + tokenToGlyph(p.clean_target);
+    elPredMetric.textContent = '[' + topPredIdx + '] ' + tokenToGlyph(topPredIdx);
+    elCarrierMetric.textContent = 't=' + cleanCarrierPos + ' · ' + tokenToGlyph(p.tokens[cleanCarrierPos]) + ' (' + (carrierAttn * 100).toFixed(1) + '%)';
+    elLdMetric.textContent = ldWork.toFixed(3);
+    elCeMetric.textContent = isFinite(ce) ? (ce * 100).toFixed(1) + '%' : '— (no flip)';
+    elCeMeter.style.width = isFinite(ce) ? Math.min(100, Math.max(0, ce * 100)).toFixed(1) + '%' : '0%';
+    for (var t = 0; t < 16; t++) {
+      var item = tokenChipElements[t];
+      var future = t > qpos || t >= activeTokens.length;
+      item.chip.style.display = 'flex';
+      item.chip.tabIndex = future ? -1 : 0;
+      item.chip.className = 'token-chip' + (future ? ' future' : '');
+      var roles = [];
+      if (future) {
+        item.gSpan.textContent = '·'; item.rSpan.textContent = 'after Q';
+      } else {
+        var tokId = activeTokens[t];
+        item.gSpan.textContent = tokenToGlyph(tokId);
+        if (t === qpos) { item.chip.classList.add('query'); roles.push('query'); }
+        if (t === cleanCarrierPos) { item.chip.classList.add('carrier'); roles.push('carrier'); }
+        if (tokId === p.clean_target) { item.chip.classList.add('target'); roles.push('target'); }
+        if (tokId === p.corrupt_target && currentMode !== 'clean') { item.chip.classList.add('corrupted'); roles.push('corrupt'); }
+        item.rSpan.textContent = roles.join(' + ');
+      }
+    }
+    cvFocus.L0 = { r: qpos, c: cleanCarrierPos };
+    cvFocus.L1 = { r: qpos, c: cleanCarrierPos };
+    drawHeatmap(cvL0, activeState.att0, qpos, 'L0');
+    drawHeatmap(cvL1, activeState.att1, qpos, 'L1');
+    cvL1.setAttribute('aria-label', 'Layer 1 attention heatmap. Query row concentrates on carrier t=' + cleanCarrierPos + ' at ' + (carrierAttn * 100).toFixed(1) + '%. Focus and use arrow keys to inspect cells.');
+    cvL0.setAttribute('aria-label', 'Layer 0 attention heatmap. At the carrier row, top source is t=' + l0SourcePos + ' at ' + (l0SourceAttn * 100).toFixed(1) + '%. Focus and use arrow keys to inspect cells.');
+    renderProbabilities(activeState, p.clean_target, p.corrupt_target);
+    drawConduits();
+    if (highlightPos >= 0) setHighlight(highlightPos);
+  }
+  /* ---------------- Sandbox ---------------- */
+  function sbClampLen() {
+    var n = parseInt($('sbLen').value, 10);
+    if (!isFinite(n)) n = 12;
+    return Math.min(16, Math.max(4, n));
+  }
+  function renderSbSlots() {
+    var n = sbClampLen(), wrap = $('sbSlots');
+    wrap.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      (function (pos) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'sb-slot' + (pos === sbSelected ? ' selected' : '');
+        b.setAttribute('aria-label', 'Sandbox slot ' + pos + ', token ' + sbTokens[pos] + ' ' + tokenToGlyph(sbTokens[pos]) + '. Activate to change.');
+        var g = document.createElement('span'); g.className = 'g'; g.textContent = tokenToGlyph(sbTokens[pos]);
+        var ix = document.createElement('span'); ix.className = 'i'; ix.textContent = pos + ':' + sbTokens[pos] + (pos === n - 1 ? ' ·Q' : '');
+        b.appendChild(g); b.appendChild(ix);
+        b.addEventListener('click', function () {
+          sbSelected = pos; $('sbPalette').hidden = false; renderSbSlots();
+        });
+        wrap.appendChild(b);
+      })(i);
+    }
+  }
+  function buildPalette() {
+    var pal = $('sbPalette'); pal.innerHTML = '';
+    for (var id = 0; id < 50; id++) {
+      (function (tokId) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pal-btn';
+        b.textContent = tokenToGlyph(tokId);
+        b.title = 'Token ' + tokId;
+        b.addEventListener('click', function () {
+          if (sbSelected >= 0) { sbTokens[sbSelected] = tokId; sbSelected = -1; }
+          pal.hidden = true; renderSbSlots();
+        });
+        pal.appendChild(b);
+      })(id);
+    }
+  }
+  function genCandidate() {
+    // Mirrors the trainer's distribution (generate_batch): BOS + 3 distinct-symbol
+    // [A][B] pairs with distinct fillers + query [A]. Repeated symbols are
+    // out-of-distribution for this model, so the pool is sampled without replacement.
+    function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+    var pool = [];
+    for (var s = 2; s < 50; s++) pool.push(s);
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    var pairs = [[pool[0], pool[1]], [pool[2], pool[3]], [pool[4], pool[5]]];
+    var fi = 6, seq = [1], bposOf = [];
+    function fillers(n) { for (var k = 0; k < n; k++) seq.push(pool[fi++]); }
+    fillers(rnd(0, 2));
+    var fAfter = [rnd(0, 1), rnd(0, 1)];
+    pairs.forEach(function (pr, idx) {
+      bposOf[idx] = seq.length + 1; seq.push(pr[0], pr[1]);
+      if (idx < 2) fillers(fAfter[idx]);
+    });
+    var tIdx = rnd(0, 2);
+    seq.push(pairs[tIdx][0]);
+    var prime = 2;
+    while (seq.indexOf(prime) >= 0) prime++;
+    return { seq: seq, bpos: bposOf[tIdx], b: pairs[tIdx][1], prime: prime };
+  }
+  function randomInduction() {
+    var best = genCandidate();
+    if (engine && cleanState && corruptState) {
+      // Self-check with the live engine: keep re-rolling (max 30) until clean predicts
+      // the pair's [B] and the corruption flips it — the button should land a working
+      // induction prompt, not an out-of-distribution dud. Deck baselines are restored after.
+      for (var trial = 0; trial < 30; trial++) {
+        var cand = genCandidate();
+        var corr = cand.seq.slice(); corr[cand.bpos] = cand.prime;
+        var q = cand.seq.length - 1;
+        engine.forwardPassWithHook(cand.seq, q, null, null, cleanState);
+        engine.forwardPassWithHook(corr, q, null, null, corruptState);
+        if (argmaxOf(cleanState.logits) === cand.b && argmaxOf(corruptState.logits) === cand.prime) { best = cand; break; }
+        best = cand;
+      }
+      updateCachedBaselines(); scheduleInference();
+    }
+    for (var k = 0; k < 16; k++) sbTokens[k] = k < best.seq.length ? best.seq[k] : 0;
+    $('sbLen').value = best.seq.length;
+    $('sbCorruptPos').value = best.bpos;
+    $('sbCorruptTok').value = best.prime;
+    $('sbWarn').textContent = '';
+    renderSbSlots();
+  }
+  function loadSandbox() {
+    var warn = $('sbWarn');
+    if (!engine) { warn.textContent = 'Engine still loading…'; return; }
+    var n = sbClampLen();
+    var cpos = parseInt($('sbCorruptPos').value, 10);
+    var ctok = parseInt($('sbCorruptTok').value, 10);
+    if (!isFinite(cpos) || cpos < 0 || cpos >= n) { warn.textContent = 'Corrupt position must be in [0, ' + (n - 1) + '].'; return; }
+    if (!isFinite(ctok) || ctok < 0 || ctok > 49) { warn.textContent = 'Corrupt token id must be in [0, 49].'; return; }
+    var toks = sbTokens.slice(0, n);
+    if (ctok === toks[cpos]) { warn.textContent = 'Corrupt token equals the original — pick a different token id.'; return; }
+    var corr = toks.slice(); corr[cpos] = ctok;
+    engine.forwardPassWithHook(toks, n - 1, null, null, cleanState);
+    engine.forwardPassWithHook(corr, n - 1, null, null, corruptState);
+    var ct = argmaxOf(cleanState.logits), rt = argmaxOf(corruptState.logits);
+    customPrompt = { tokens: toks, corrupt_tokens: corr, qpos: n - 1, bpos: cpos, clean_target: ct, corrupt_target: rt };
+    sandboxActive = true; triedCE = {}; elSynthesis.hidden = true;
+    updateCachedBaselines();
+    if (ct === rt) warn.textContent = 'Loaded — but clean and corrupt predict the same token (' + tokenToGlyph(ct) + '), so CE is undefined. Corrupt the token the copy actually depends on.';
+    else warn.textContent = 'Loaded into deck: clean → [' + ct + '] ' + tokenToGlyph(ct) + ', corrupt → [' + rt + '] ' + tokenToGlyph(rt) + '. Now patch!';
+    scheduleInference();
+    $('deck').scrollIntoView({ block: 'start' });
+  }
+  function applySbIds() {
+    var warn = $('sbWarn'), raw = $('sbIds').value.trim();
+    if (!raw) { warn.textContent = 'Type some token IDs first.'; return; }
+    var parts = raw.split(/[\s,]+/).filter(function (s) { return s.length; });
+    var ids = [];
+    for (var i = 0; i < parts.length; i++) {
+      var v = Number(parts[i]);
+      if (!Number.isInteger(v) || v < 0 || v > 49) { warn.textContent = '"' + parts[i] + '" is not a token id in [0, 49].'; return; }
+      ids.push(v);
+    }
+    if (ids.length < 2 || ids.length > 16) { warn.textContent = 'Provide 2–16 token IDs (got ' + ids.length + ').'; return; }
+    for (var k = 0; k < 16; k++) sbTokens[k] = k < ids.length ? ids[k] : 0;
+    $('sbLen').value = Math.max(4, ids.length);
+    warn.textContent = '';
+    renderSbSlots();
+  }
+  function init() {
+    initPreallocatedUI(); setupCanvasHeatmaps();
+    buildPalette(); renderSbSlots();
+    $('sbLen').addEventListener('change', renderSbSlots);
+    $('sbRandom').addEventListener('click', randomInduction);
+    $('sbLoad').addEventListener('click', loadSandbox);
+    $('sbApplyIds').addEventListener('click', applySbIds);
+    /* Resize handling is centralized in the ResizeObserver (setupCanvasHeatmaps). */
+    ['routing', 'cargo'].forEach(function (choice) {
+      var btn = $(choice === 'routing' ? 'hypoRouting' : 'hypoCargo');
+      btn.addEventListener('click', function () {
+        hypoChoice = choice;
+        $('hypoRouting').setAttribute('aria-pressed', String(choice === 'routing'));
+        $('hypoCargo').setAttribute('aria-pressed', String(choice === 'cargo'));
+        $('hypoRouting').classList.toggle('chosen', choice === 'routing');
+        $('hypoCargo').classList.toggle('chosen', choice === 'cargo');
+        document.querySelectorAll('.btn-mode.locked').forEach(function (b) { b.disabled = false; b.classList.remove('locked'); b.removeAttribute('title'); });
+        $('stage2').classList.add('done'); $('stage2').classList.remove('active');
+        $('stage3').classList.add('active');
+      });
+    });
+    /* Canvas heatmap bindings live in setupCanvasHeatmaps() (called above). */
+    Promise.all([
+      fetch('manifest.json').then(function (r) { if (!r.ok) throw new Error('manifest.json HTTP ' + r.status); return r.json(); }),
+      fetch('weights.bin').then(function (r) { if (!r.ok) throw new Error('weights.bin HTTP ' + r.status); return r.arrayBuffer(); }),
+      fetch('demo_prompts.json').then(function (r) { if (!r.ok) throw new Error('demo_prompts.json HTTP ' + r.status); return r.json(); })
+    ]).then(function (results) {
+      var manifest = results[0], weightsBuf = results[1], rawPrompts = results[2];
+      engine = window.TransformerEngine.createEngine(weightsBuf, manifest);
+      cleanState = engine.createState(); corruptState = engine.createState(); workState = engine.createState();
+      prompts = Array.isArray(rawPrompts) ? rawPrompts : rawPrompts.prompts;
+      if (!prompts || !prompts.length) throw new Error('No prompts found in demo_prompts.json');
+      elPromptSelect.innerHTML = '';
+      prompts.forEach(function (p, idx) {
+        var opt = document.createElement('option'); opt.value = idx;
+        opt.textContent = 'Seq #' + (idx + 1) + ': clean [' + tokenToGlyph(p.clean_target) + '] vs corrupt [' + tokenToGlyph(p.corrupt_target) + ']';
+        elPromptSelect.appendChild(opt);
+      });
+      elPromptSelect.disabled = false;
+      elPromptSelect.addEventListener('change', function (e) {
+        currentPromptIdx = parseInt(e.target.value, 10);
+        sandboxActive = false; triedCE = {}; elSynthesis.hidden = true;
+        $('stage4').classList.remove('done');
+        updateCachedBaselines(); scheduleInference();
+      });
+      var modeBtns = document.querySelectorAll('.btn-mode');
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          modeBtns.forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+          btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
+          currentMode = btn.getAttribute('data-mode');
+          var patched = !(currentMode === 'clean' || currentMode === 'corrupt');
+          elSliderRow.classList.toggle('disabled', !patched);
+          elAlphaSlider.disabled = !patched;
+          elModeHint.textContent = MODE_HINTS[currentMode];
+          scheduleInference();
+        });
+      });
+      elAlphaSlider.addEventListener('input', function (e) {
+        currentAlpha = parseFloat(e.target.value);
+        elAlphaVal.textContent = currentAlpha.toFixed(2);
+        scheduleInference();
+      });
+      updateCachedBaselines();
+      scheduleInference();
+    }).catch(function (err) {
+      console.error(err);
+      elErrorBanner.textContent = 'Error: ' + err.message + ' — serve over HTTP with weights.bin beside index.html.';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
+
+

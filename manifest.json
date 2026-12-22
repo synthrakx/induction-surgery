@@ -1,0 +1,206 @@
+{
+  "format": "explorable-weights-v1",
+  "dtype": "<f4",
+  "byte_order": "little",
+  "layout": "row-major [out,in] for matrices",
+  "sha256": "1a7b101876e394ab217348c316649cac05c44ec49f628d8fa45b8deefd7759d9",
+  "total_floats": 37938,
+  "total_bytes": 151752,
+  "training_seed": 1,
+  "validation_metrics": {
+    "clean_acc": 0.9501953125,
+    "corrupt_follow": 0.951171875,
+    "ce_pattern_mean": -0.00038765062345191836,
+    "ce_values_mean": 0.8792282938957214,
+    "ce_head_mean": 0.8788852691650391
+  },
+  "architecture": {
+    "vocabSize": 50,
+    "dModel": 64,
+    "nLayer": 2,
+    "nHead": 1,
+    "headDim": 64,
+    "maxSeq": 16,
+    "eps": 1e-05,
+    "activation": "none (attention-only)",
+    "unembedding": "tied to embedding.token"
+  },
+  "tensors": [
+    {
+      "name": "embedding.token",
+      "shape": [
+        50,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 0,
+      "offset_bytes": 0,
+      "length": 3200
+    },
+    {
+      "name": "embedding.position",
+      "shape": [
+        16,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 3200,
+      "offset_bytes": 12800,
+      "length": 1024
+    },
+    {
+      "name": "blocks.0.ln.gamma",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 4224,
+      "offset_bytes": 16896,
+      "length": 64
+    },
+    {
+      "name": "blocks.0.ln.beta",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 4288,
+      "offset_bytes": 17152,
+      "length": 64
+    },
+    {
+      "name": "blocks.0.attn.qkv.weight",
+      "shape": [
+        192,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 4352,
+      "offset_bytes": 17408,
+      "length": 12288
+    },
+    {
+      "name": "blocks.0.attn.qkv.bias",
+      "shape": [
+        192
+      ],
+      "dtype": "<f4",
+      "offset_floats": 16640,
+      "offset_bytes": 66560,
+      "length": 192
+    },
+    {
+      "name": "blocks.0.attn.out.weight",
+      "shape": [
+        64,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 16832,
+      "offset_bytes": 67328,
+      "length": 4096
+    },
+    {
+      "name": "blocks.0.attn.out.bias",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 20928,
+      "offset_bytes": 83712,
+      "length": 64
+    },
+    {
+      "name": "blocks.1.ln.gamma",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 20992,
+      "offset_bytes": 83968,
+      "length": 64
+    },
+    {
+      "name": "blocks.1.ln.beta",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 21056,
+      "offset_bytes": 84224,
+      "length": 64
+    },
+    {
+      "name": "blocks.1.attn.qkv.weight",
+      "shape": [
+        192,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 21120,
+      "offset_bytes": 84480,
+      "length": 12288
+    },
+    {
+      "name": "blocks.1.attn.qkv.bias",
+      "shape": [
+        192
+      ],
+      "dtype": "<f4",
+      "offset_floats": 33408,
+      "offset_bytes": 133632,
+      "length": 192
+    },
+    {
+      "name": "blocks.1.attn.out.weight",
+      "shape": [
+        64,
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 33600,
+      "offset_bytes": 134400,
+      "length": 4096
+    },
+    {
+      "name": "blocks.1.attn.out.bias",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 37696,
+      "offset_bytes": 150784,
+      "length": 64
+    },
+    {
+      "name": "final_ln.gamma",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 37760,
+      "offset_bytes": 151040,
+      "length": 64
+    },
+    {
+      "name": "final_ln.beta",
+      "shape": [
+        64
+      ],
+      "dtype": "<f4",
+      "offset_floats": 37824,
+      "offset_bytes": 151296,
+      "length": 64
+    },
+    {
+      "name": "unembedding.bias",
+      "shape": [
+        50
+      ],
+      "dtype": "<f4",
+      "offset_floats": 37888,
+      "offset_bytes": 151552,
+      "length": 50
+    }
+  ]
+}
