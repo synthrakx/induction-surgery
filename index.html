@@ -3,6 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive mechanistic interpretability: patch attention patterns, values and head outputs in a live 2-layer transformer to measure routing vs. cargo causally.">
+  <meta name="author" content="Aman Raj (@synthrakx)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='13'%20cy='32'%20r='9'%20fill='%23f59e0b'/%3E%3Ccircle%20cx='51'%20cy='32'%20r='9'%20fill='%230ea5e9'/%3E%3Cpath%20d='M22%2032%20Q32%2010%2042%2032'%20stroke='%23f8fafc'%20stroke-width='4'%20fill='none'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Induction Surgery: Causal Tracing in Toy Attention Networks">
+  <meta property="og:description" content="Interactive mechanistic interpretability: patch attention patterns, values and head outputs in a live 2-layer transformer to measure routing vs. cargo causally.">
+  <meta property="og:url" content="https://synthrakx.github.io/induction-surgery/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Induction Surgery: Causal Tracing in Toy Attention Networks">
+  <meta name="twitter:description" content="Interactive mechanistic interpretability: patch attention patterns, values and head outputs in a live 2-layer transformer to measure routing vs. cargo causally.">
 <title>Induction Surgery: Causal Tracing in Toy Attention Networks</title>
 <style>
   :root{
@@ -143,36 +153,36 @@
     .tokens-flex{padding-top:10px!important}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-    .author-byline {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 0.5rem;
-      padding: 0.25rem 0.6rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-    .author-byline a {
-      color: var(--amber);
-      text-decoration: none;
-      font-weight: 500;
-    }
-    .author-byline a:hover {
-      text-decoration: underline;
-    }
-</style>
+    
+
+    .author-byline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem .55rem;font-size:.82rem;color:var(--text-muted);margin-top:.65rem;padding:.3rem .65rem;background:var(--card-bg);border:1px solid var(--card-border);border-radius:8px}
+    .author-byline a{color:var(--accent-amber);text-decoration:none;font-weight:600}
+    .author-byline a:hover{text-decoration:underline}
+    .byline-badges{display:inline-flex;flex-wrap:wrap;gap:.35rem;margin-left:.25rem}
+    .byline-badges span{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:9999px;background:rgba(52,211,153,.14);color:var(--accent-green);border:1px solid rgba(52,211,153,.35)}
+    .site-footer{margin-top:24px;border-top:1px solid var(--card-border);padding:18px 4px 6px;color:var(--text-muted);font-size:13px;line-height:1.7}
+    .site-footer a{color:var(--accent-cyan);text-decoration:none}
+    .site-footer a:hover{text-decoration:underline}
+    .site-footer .footer-title{color:var(--text);font-weight:700}
+
+  </style>
 </head>
 <body>
 <a class="skip-link" href="#deck">Skip to interactive deck</a>
 <div id="tooltip" role="status"></div>
 <div class="container">
-  <header>
+    <header class="hero">
     <span class="badge">Mechanistic Interpretability Explorable</span>
     <h1>Induction Surgery: Causal Tracing in Toy Attention Networks</h1>
     <p class="subtitle">Patch activations inside a live 2-layer Pre-LN transformer and measure, causally, which part of the attention head actually carries the copied token.</p>
+    <div class="author-byline">
+      <span>By <a href="https://github.com/synthrakx" target="_blank" rel="noopener">Aman Raj (@synthrakx)</a></span>
+      <span aria-hidden="true">&bull;</span>
+      <span>Hack Club Explorables</span>
+      <span aria-hidden="true">&bull;</span>
+      <span><a href="https://github.com/synthrakx/induction-surgery" target="_blank" rel="noopener">github.com/synthrakx/induction-surgery</a></span>
+      <span class="byline-badges" aria-label="Project badges"><span>Live Demo</span><span>$0.00 CDN</span><span>Pure Vanilla JS</span></span>
+    </div>
   </header>
   <div class="card" id="deck">
     <div class="card-title">
@@ -314,6 +324,11 @@
     <div class="math-block">CE = (LD_work − LD_corrupt) / (LD_clean − LD_corrupt),&nbsp; LD = logit(clean target) − logit(corrupt target)</div>
     <p><strong>Finding on the 10 shipped demos</strong> (curated by the trainer's strict per-prompt gates — see <span class="inline-code">manifest.json</span> for population metrics on 1,024 held-out sequences): Layer-1 pattern patch |CE| ≤ 0.36%; Layer-1 values-at-carrier CE 91.4%–98.9%; Layer-1 head CE 93.1%–98.2%. The scalpel also cuts Layer 0: L₀ pattern patch ≈ 0% (|CE| ≤ 3.6%), while patching L₀'s head output z₀ at the carrier recovers 77.2%–98.1%, and patching V⁰ <em>at the corrupted position itself</em> recovers 88.6%–103.8% — but patching V⁰ anywhere causally upstream of the corruption recovers exactly 0%, because those activations never saw the flipped token. Routing (QK→A) survives the corruption at both layers; the value/OV cargo is destroyed — and restoring the cargo is what restores the copy.</p>
   </div>
+  <footer class="site-footer">
+    <p><span class="footer-title">Induction Surgery</span> &mdash; by <a href="https://github.com/synthrakx" target="_blank" rel="noopener">Aman Raj (@synthrakx)</a> &bull; a Hack Club Explorables submission.</p>
+    <p><a href="https://synthrakx.github.io/induction-surgery/">Live demo</a> &bull; <a href="https://github.com/synthrakx/induction-surgery" target="_blank" rel="noopener">Source repository</a> &bull; <a href="https://github.com/synthrakx/induction-surgery/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> &bull; <a href="https://github.com/synthrakx/induction-surgery/blob/main/CITATION.cff" target="_blank" rel="noopener">Citation (CITATION.cff)</a></p>
+    <p>Single zero-dependency page (no CDN, no build step). Circuit framing follows Anthropic&rsquo;s Transformer Circuits research &mdash; Elhage et al. (2021), <em>A Mathematical Framework for Transformer Circuits</em>, and Olsson et al. (2022), <em>In-context Learning and Induction Heads</em>. Weights SHA-256 <span class="inline-code">1a7b101876e394ab217348c316649cac05c44ec49f628d8fa45b8deefd7759d9</span> &mdash; verify locally with <span class="inline-code">node test_engine.js</span>.</p>
+  </footer>
 </div>
 <script src="transformer_engine.js"></script>
 <script>
