@@ -85,15 +85,11 @@ Input Tokens: x = [t_0, t_1, ..., t_{T-1}]
 
 ### Parameter Count Verification
 
-$$\text{LayerNorm}_0 + \text{LayerNorm}_1 + \text{LayerNorm}_{\text{final}} = (64 + 64) \times 3 = 384$$
+$\text{Token embedding} = 50 \times 64 = 3{,}200 \qquad \text{Positional embedding} = 16 \times 64 = 1{,}024$
 
-$$2 \times \text{Layers} \times 4 \times (64 \times 64 + 64) = 2 \times 4 \times 4{,}160 = 33{,}280$$
+$\text{Per layer} = \underbrace{128}_{\text{LN}} + \underbrace{12{,}288 + 192}_{\text{QKV } (W+b)} + \underbrace{4{,}096 + 64}_{\text{Out } (W+b)} = 16{,}768$
 
-$$\text{Embeddings: } 50 \times 64 = 3{,}200$$
-
-$$\text{Biases + Scaling Factors} = 1{,}074$$
-
-$$\text{Total Parameters} = 37{,}938 \quad (151{,}752 \text{ bytes as IEEE 754 Float32})$$
+$\text{Total} = 4{,}224 + 2 \times 16{,}768 + 128\ \text{(final LN)} + 50\ \text{(unembedding bias)} = 37{,}938 \quad (151{,}752 \text{ bytes})$
 
 ---
 
