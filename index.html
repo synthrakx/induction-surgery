@@ -312,7 +312,7 @@
     <p><strong>2. Layer 1 induction head:</strong> at the query position, Q·K matching concentrates attention on a single <em>carrier</em> position (≥85% on all shipped demos; detected live as the clean attention argmax). The head then transports that position's value vector through V and W<sub>O</sub> (the OV circuit) into the residual stream.</p>
     <p><strong>3. Causal effect:</strong> corrupt the clean target token ([B]→[C]) at its first occurrence, then splice clean components into the corrupted run. “Pattern” patches the post-softmax attention row A at the query (an A-matrix intervention — it does not patch Q or K vectors themselves); “Values” patches V at the carrier position only; “Head” patches z=A·V at the query, pre-W<sub>O</sub>.</p>
     <div class="math-block">CE = (LD_work − LD_corrupt) / (LD_clean − LD_corrupt),&nbsp; LD = logit(clean target) − logit(corrupt target)</div>
-    <p><strong>Finding on the 10 shipped demos</strong> (curated by the trainer's strict per-prompt gates — see <span class="inline-code">manifest.json</span> for population metrics on 1,024 held-out sequences): Layer-1 pattern patch |CE| ≤ 0.36%; Layer-1 values-at-carrier CE 91.3%–98.9%; Layer-1 head CE 93.2%–98.2%. The scalpel also cuts Layer 0: L₀ pattern patch ≈ 0% (|CE| ≤ 3.5%), while patching L₀'s head output z₀ at the carrier recovers 77.2%–98.1%, and patching V⁰ <em>at the corrupted position itself</em> recovers 88.6%–103.8% — but patching V⁰ anywhere causally upstream of the corruption recovers exactly 0%, because those activations never saw the flipped token. Routing (QK→A) survives the corruption at both layers; the value/OV cargo is destroyed — and restoring the cargo is what restores the copy.</p>
+    <p><strong>Finding on the 10 shipped demos</strong> (curated by the trainer's strict per-prompt gates — see <span class="inline-code">manifest.json</span> for population metrics on 1,024 held-out sequences): Layer-1 pattern patch |CE| ≤ 0.36%; Layer-1 values-at-carrier CE 91.4%–98.9%; Layer-1 head CE 93.1%–98.2%. The scalpel also cuts Layer 0: L₀ pattern patch ≈ 0% (|CE| ≤ 3.6%), while patching L₀'s head output z₀ at the carrier recovers 77.2%–98.1%, and patching V⁰ <em>at the corrupted position itself</em> recovers 88.6%–103.8% — but patching V⁰ anywhere causally upstream of the corruption recovers exactly 0%, because those activations never saw the flipped token. Routing (QK→A) survives the corruption at both layers; the value/OV cargo is destroyed — and restoring the cargo is what restores the copy.</p>
   </div>
 </div>
 <script src="transformer_engine.js"></script>
@@ -877,6 +877,7 @@
 </script>
 </body>
 </html>
+
 
 
 

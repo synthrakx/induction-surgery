@@ -1,4 +1,4 @@
-# Induction Surgery: Causal Tracing in Toy Attention Networks
+﻿# Induction Surgery: Causal Tracing in Toy Attention Networks
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen?style=for-the-badge&logo=github)](https://synthrakx.github.io/induction-surgery/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
@@ -350,4 +350,5 @@ MIT License · See LICENSE. Copyright © 2027 Aman Raj (@synthrakx).
 
 
 ***
+
 
