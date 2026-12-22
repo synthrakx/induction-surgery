@@ -166,6 +166,7 @@
     .site-footer .footer-title{color:var(--text);font-weight:700}
 
   </style>
+  <meta name="twitter:creator" content="@synthrakx">
 </head>
 <body>
 <a class="skip-link" href="#deck">Skip to interactive deck</a>
@@ -285,7 +286,8 @@
     </div>
     <div class="card">
       <div class="card-title"><span>Next-token probabilities (top 12)</span></div>
-      <div id="probBarsContainer" class="bars-container"></div>
+      <div id="probBarsContainer" class="bars-container"> 
+        <p class="heatmap-sub" style="color: var(--text-dim, #888); font-size: 0.85rem; margin: 0.25rem 0 0.75rem 0;">Softmax probabilities over all 50 vocabulary tokens for the final query position.</p></div>
     </div>
   </div>
   <div class="card" id="sandboxCard">
