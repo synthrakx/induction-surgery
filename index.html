@@ -143,6 +143,26 @@
     .tokens-flex{padding-top:10px!important}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    .author-byline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .author-byline a {
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .author-byline a:hover {
+      text-decoration: underline;
+    }
 </style>
 </head>
 <body>
@@ -857,5 +877,6 @@
 </script>
 </body>
 </html>
+
 
 
