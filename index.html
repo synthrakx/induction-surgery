@@ -300,6 +300,7 @@
       <div class="control-group"><label class="control-label" for="sbCorruptPos">Corrupt position</label><input type="number" id="sbCorruptPos" min="0" max="15" value="4" style="width:110px"></div>
       <div class="control-group"><label class="control-label" for="sbCorruptTok">Corrupt token id</label><input type="number" id="sbCorruptTok" min="0" max="49" value="2" style="width:120px"></div>
       <button type="button" class="btn-ghost" id="sbRandom">🎲 Random induction prompt</button>
+        <p class="sandbox-guarantee" style="color: var(--text-dim, #888); font-size: 0.85rem; margin: 0.5rem 0 1rem;">The random prompt generator samples distinct symbols without replacement (mirroring the training distribution) and verifies each candidate with the live engine — up to 30 retries — until the clean and corrupted predictions genuinely diverge.</p>
       <button type="button" class="btn-main" id="sbLoad">Load into deck →</button>
     </div>
     <div class="sb-row">
@@ -330,7 +331,8 @@
     <p><span class="footer-title">Induction Surgery</span> &mdash; by <a href="https://github.com/synthrakx" target="_blank" rel="noopener">Aman Raj (@synthrakx)</a> &bull; a Hack Club Explorables submission.</p>
     <p><a href="https://synthrakx.github.io/induction-surgery/">Live demo</a> &bull; <a href="https://github.com/synthrakx/induction-surgery" target="_blank" rel="noopener">Source repository</a> &bull; <a href="https://github.com/synthrakx/induction-surgery/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> &bull; <a href="https://github.com/synthrakx/induction-surgery/blob/main/CITATION.cff" target="_blank" rel="noopener">Citation (CITATION.cff)</a></p>
     <p>Single zero-dependency page (no CDN, no build step). Circuit framing follows Anthropic&rsquo;s Transformer Circuits research &mdash; Elhage et al. (2021), <em>A Mathematical Framework for Transformer Circuits</em>, and Olsson et al. (2022), <em>In-context Learning and Induction Heads</em>. Weights SHA-256 <span class="inline-code">1a7b101876e394ab217348c316649cac05c44ec49f628d8fa45b8deefd7759d9</span> &mdash; verify locally with <span class="inline-code">node test_engine.js</span>.</p>
-  </footer>
+    <p class="academic-references" style="font-size: 0.8rem; color: var(--text-dim, #888); margin-top: 0.5rem;"> Causal-mediation framing also follows Pearl (2009), <em>Causality: Models, Reasoning, and Inference</em>; Meng et al. (2022), <em>Locating and Editing Factual Associations in GPT</em>; and Nanda et al. (2023) on dictionary-learning feature formation.</p>
+</footer>
 </div>
 <script src="transformer_engine.js"></script>
 <script>
